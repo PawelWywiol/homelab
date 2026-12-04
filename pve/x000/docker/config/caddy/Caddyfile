@@ -105,6 +105,20 @@ http://*.wywiol.eu {
         reverse_proxy http://pihole:80
     }
 
+    @zq host zq.local.wywiol.eu
+    handle @zq {
+        @zq_outside not remote_ip 192.168.0.0/24
+        handle @zq_outside {
+            respond "Access denied" 403
+        }
+        handle /api/* {
+            reverse_proxy 192.168.0.201:3333
+        }
+        handle {
+            reverse_proxy 192.168.0.201:3334
+        }
+    }
+
     @glitchtip host glitchtip.local.wywiol.eu
     handle @glitchtip {
         reverse_proxy 192.168.0.202:8000

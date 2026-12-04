@@ -80,6 +80,11 @@
         icon: mdi-home-heart
         description: Household app - food, shopping, budget
         siteMonitor: http://192.168.0.201:3000
+    - Zombie Quest:
+        href: https://zq.local.wywiol.eu
+        icon: mdi-skull
+        description: Multiplayer zombie game (LAN tests)
+        siteMonitor: http://192.168.0.201:3333/api/health
 
 - x202 (Primary):
     - Glances:

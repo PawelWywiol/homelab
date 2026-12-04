@@ -13,6 +13,7 @@ not managed from this repository.
 | portainer | 9443 | Container management UI |
 | glances | - | Host/container metrics |
 | dom | 3000 | Household app, public at dom.wywiol.eu; own postgres sidecar |
+| zombie-quest | 3333, 3334 | Multiplayer game (server, client), LAN only at zq.local.wywiol.eu; own postgres sidecar |
 
 More will be added as applications land here.
 
@@ -35,7 +36,7 @@ Targets are discovered from `docker/config/`, so any directory with a
 
 Prefer the shared databases on x202 over running another instance here. `dom` is the
 documented exception: its data must stay on a backed-up volume, and x202 has no database
-backups.
+backups. `zombie-quest` needs PostgreSQL 18.7, newer than the shared instance (16).
 
 ## File Sync
 

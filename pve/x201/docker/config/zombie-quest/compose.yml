@@ -1,0 +1,56 @@
+---
+services:
+  zq-server:
+    container_name: zq-server
+    image: ghcr.io/pawelwywiol/zq-server:latest
+    restart: unless-stopped
+    depends_on:
+      zq-postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://zq:${POSTGRES_PASSWORD}@zq-postgres:5432/zq
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      WORLD_SEED: ${WORLD_SEED}
+      TRUST_PROXY: ${TRUST_PROXY}
+      NODE_ENV: ${NODE_ENV}
+    ports:
+      - 3333:3333
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  zq-client:
+    container_name: zq-client
+    image: ghcr.io/pawelwywiol/zq-client:latest
+    restart: unless-stopped
+    ports:
+      - 3334:8080
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  zq-postgres:
+    container_name: zq-postgres
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: zq
+    volumes:
+      - zq_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U zq -d zq']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  zq_postgres_data:
+    name: zq_postgres_data
+    driver: local
