@@ -34,3 +34,15 @@ datasources:
       httpMode: GET
     secureJsonData:
       password: $METRICS_INFLUXDB_READ_PASSWORD
+
+  - name: agents-influxdb
+    uid: agents-influxdb
+    type: influxdb
+    url: http://metrics-influxdb:8086
+    isDefault: false
+    user: grafana
+    jsonData:
+      dbName: agents
+      httpMode: GET
+    secureJsonData:
+      password: $METRICS_INFLUXDB_READ_PASSWORD

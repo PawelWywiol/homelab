@@ -1,0 +1,628 @@
+{
+ "uid": "agents",
+ "title": "Agents",
+ "schemaVersion": 41,
+ "tags": [
+  "agents"
+ ],
+ "timezone": "browser",
+ "editable": true,
+ "refresh": "5m",
+ "time": {
+  "from": "now-90d",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "project",
+    "label": "Projekt",
+    "type": "query",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "agents-influxdb"
+    },
+    "query": "SHOW TAG VALUES FROM \"agent_session\" WITH KEY = \"project\"",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Zużycie",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Sesje",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT count(\"turns\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter",
+     "alias": "sesje"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Koszt porównawczy",
+   "description": "Sesje bez pełnej wyceny nie mają kosztu. Kwota nie jest opłatą.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT sum(\"usd\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter",
+     "alias": "USD"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "currencyUSD",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Sesje bez wyceny",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT count(\"turns\") - count(\"usd\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter",
+     "alias": "bez wyceny"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Przekroczenia budżetu",
+   "description": "Brak danych oznacza brak ustawionego budżetu.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT sum(\"over\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter",
+     "alias": "sesje"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Koszt dziennie per projekt",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT sum(\"usd\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d), \"project\" fill(none)",
+     "alias": "$tag_project"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      }
+     },
+     "unit": "currencyUSD"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Tokeny dziennie",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 5,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT sum(\"read\") AS \"odczyt cache\", sum(\"write\") AS \"zapis cache\", sum(\"input\") AS \"wejście\", sum(\"output\") AS \"wyjście\" FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d) fill(none)",
+     "alias": "$col"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      }
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Mediana kosztu sesji per typ (tydzień)",
+   "description": "Tylko sesje z kompletnym zapisem zużycia.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT median(\"usd\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter AND \"complete\" = 1 GROUP BY time(1w), \"kind\" fill(none)",
+     "alias": "$tag_kind"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     },
+     "unit": "currencyUSD"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Modele",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 13,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT sum(\"turns\") AS \"tury\", sum(\"input\") AS \"wejście\", sum(\"write\") AS \"zapis cache\", sum(\"read\") AS \"odczyt cache\", sum(\"output\") AS \"wyjście\", sum(\"usd\") AS \"USD\" FROM \"agent_model\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY \"cli\", \"model\""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Time"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
+   "id": 10,
+   "type": "table",
+   "title": "Sesje",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT \"project\", \"cli\", \"host\", \"kind\", \"task\", \"turns\", \"input\", \"write\", \"read\", \"output\", \"peak\", \"usd\", \"complete\", \"over\", \"session\" FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter ORDER BY time DESC LIMIT 500"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 11,
+   "type": "row",
+   "title": "Czy projekt się uczy",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 31,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Wątki recenzentów na 1000 zmienionych linii (30 dni)",
+   "description": "PR z procesu. Ma spadać.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT 1000 * sum(\"threads\") / sum(\"lines\") FROM \"agent_review\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)",
+     "alias": "$tag_project"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 13,
+   "type": "table",
+   "title": "Liczba przypadków",
+   "description": "Kolor pomarańczowy oznacza mniej niż 5 PR, wynik niepewny.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT count(\"threads\") AS \"PR\", sum(\"threads\") AS \"wątki\", sum(\"lines\") AS \"linie\", 1000 * sum(\"threads\") / sum(\"lines\") AS \"wątki / 1000 linii\" FROM \"agent_review\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "PR"
+      },
+      "properties": [
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "orange",
+           "value": null
+          },
+          {
+           "color": "green",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
+   "id": 14,
+   "type": "row",
+   "title": "Eksport",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 40,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 15,
+   "type": "table",
+   "title": "Ostatni eksport",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 41,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT last(\"exported\") AS \"wysłane\", \"failed\" AS \"nieznany format\" FROM \"agent_export\" WHERE $timeFilter GROUP BY \"host\", \"cli\""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Time"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  }
+ ]
+}
