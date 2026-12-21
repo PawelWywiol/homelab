@@ -740,13 +740,311 @@
    "options": {}
   },
   {
+   "id": 21,
+   "type": "row",
+   "title": "Czy projekt się uczy, bez recenzentów",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 56,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "Poprawka do 14 dni po zadaniu (30 dni)",
+   "description": "Odsetek zmergowanych PR, po których w ciągu 14 dni powstał commit fix w tym samym pliku. Bez Markdown i plików lock. Ma spadać.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 57,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT 100 * sum(\"fixed\") / count(\"fixed\") FROM \"agent_task\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)",
+     "alias": "$tag_project"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 23,
+   "type": "timeseries",
+   "title": "Testy i lint za pierwszym razem (30 dni)",
+   "description": "Odsetek PR, w których przeszły wszystkie przebiegi CI pierwszego sprawdzonego commita. Ma rosnąć.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 57,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT 100 * sum(\"passed\") / count(\"passed\") FROM \"agent_task\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)",
+     "alias": "$tag_project"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 24,
+   "type": "timeseries",
+   "title": "Powtórki własnego CR (30 dni)",
+   "description": "Odsetek uwag z managed cr, które wskazują istniejącą lekcję. Ma spadać.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 57,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT 100 * sum(\"lessons\") / sum(\"findings\") FROM \"agent_run\" WHERE \"project\" =~ /^$project$/ AND $timeFilter AND \"kind\" = 'cr' GROUP BY time(30d), \"project\" fill(none)",
+     "alias": "$tag_project"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 25,
+   "type": "table",
+   "title": "Zadania, liczba przypadków",
+   "description": "Kolor pomarańczowy oznacza mniej niż 5 zadań, wynik niepewny.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 65,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT count(\"fixed\") AS \"zadania po 14 dniach\", sum(\"fixed\") AS \"z poprawką\", count(\"passed\") AS \"zadania z CI\", sum(\"passed\") AS \"za pierwszym razem\" FROM \"agent_task\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "zadania po 14 dniach"
+      },
+      "properties": [
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "orange",
+           "value": null
+          },
+          {
+           "color": "green",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "zadania z CI"
+      },
+      "properties": [
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "orange",
+           "value": null
+          },
+          {
+           "color": "green",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
+   "id": 26,
+   "type": "table",
+   "title": "Własny CR, liczba przypadków",
+   "description": "Kolor pomarańczowy oznacza mniej niż 5 uwag, wynik niepewny.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 65,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT sum(\"findings\") AS \"uwagi\", sum(\"lessons\") AS \"z istniejącą lekcją\" FROM \"agent_run\" WHERE \"project\" =~ /^$project$/ AND $timeFilter AND \"kind\" = 'cr' GROUP BY time(30d), \"project\" fill(none)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "uwagi"
+      },
+      "properties": [
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "orange",
+           "value": null
+          },
+          {
+           "color": "green",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
    "id": 14,
    "type": "row",
    "title": "Eksport",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 56,
+    "y": 73,
     "w": 24,
     "h": 1
    },
@@ -763,7 +1061,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 57,
+    "y": 74,
     "w": 24,
     "h": 6
    },
