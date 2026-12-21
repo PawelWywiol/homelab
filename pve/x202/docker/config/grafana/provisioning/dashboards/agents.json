@@ -756,7 +756,7 @@
    "id": 22,
    "type": "timeseries",
    "title": "Poprawka do 14 dni po zadaniu (30 dni)",
-   "description": "Odsetek zmergowanych PR, po których w ciągu 14 dni powstał commit fix w tym samym pliku. Bez Markdown i plików lock. Ma spadać.",
+   "description": "Odsetek zmergowanych PR, po których w ciągu 14 dni commit fix zmienił lub usunął linie tego PR. Bez Markdown i plików lock. Ma spadać.",
    "datasource": {
     "type": "influxdb",
     "uid": "agents-influxdb"
