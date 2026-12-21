@@ -458,7 +458,7 @@
    "gridPos": {
     "x": 0,
     "y": 40,
-    "w": 12,
+    "w": 8,
     "h": 8
    },
    "targets": [
@@ -487,6 +487,46 @@
    "options": {}
   },
   {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Mediana rund review do zmergowania (30 dni)",
+   "description": "Runda to commit oceniony przez recenzenta. Tylko zmergowane PR z procesu. Ma spadać.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 40,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT median(\"rounds\") FROM \"agent_review\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)",
+     "alias": "$tag_project"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
    "id": 13,
    "type": "table",
    "title": "Liczba przypadków",
@@ -496,9 +536,9 @@
     "uid": "agents-influxdb"
    },
    "gridPos": {
-    "x": 12,
+    "x": 16,
     "y": 40,
-    "w": 12,
+    "w": 8,
     "h": 8
    },
    "targets": [
@@ -510,7 +550,7 @@
      },
      "rawQuery": true,
      "resultFormat": "table",
-     "query": "SELECT count(\"threads\") AS \"PR\", sum(\"threads\") AS \"wątki\", sum(\"lines\") AS \"linie\", 1000 * sum(\"threads\") / sum(\"lines\") AS \"wątki / 1000 linii\" FROM \"agent_review\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)"
+     "query": "SELECT count(\"threads\") AS \"PR\", count(\"rounds\") AS \"PR z rundami\", sum(\"threads\") AS \"wątki\", sum(\"lines\") AS \"linie\", 1000 * sum(\"threads\") / sum(\"lines\") AS \"wątki / 1000 linii\" FROM \"agent_review\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)"
     }
    ],
    "fieldConfig": {
