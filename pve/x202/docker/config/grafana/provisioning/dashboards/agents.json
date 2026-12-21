@@ -59,7 +59,7 @@
    "gridPos": {
     "x": 0,
     "y": 1,
-    "w": 6,
+    "w": 8,
     "h": 4
    },
    "targets": [
@@ -103,9 +103,9 @@
     "uid": "agents-influxdb"
    },
    "gridPos": {
-    "x": 6,
+    "x": 8,
     "y": 1,
-    "w": 6,
+    "w": 8,
     "h": 4
    },
    "targets": [
@@ -150,9 +150,9 @@
     "uid": "agents-influxdb"
    },
    "gridPos": {
-    "x": 12,
+    "x": 16,
     "y": 1,
-    "w": 6,
+    "w": 8,
     "h": 4
    },
    "targets": [
@@ -166,52 +166,6 @@
      "resultFormat": "time_series",
      "query": "SELECT count(\"turns\") - count(\"usd\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter",
      "alias": "bez wyceny"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "custom": {},
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "text"
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    }
-   }
-  },
-  {
-   "id": 5,
-   "type": "stat",
-   "title": "Przekroczenia budżetu",
-   "description": "Brak danych oznacza brak ustawionego budżetu.",
-   "datasource": {
-    "type": "influxdb",
-    "uid": "agents-influxdb"
-   },
-   "gridPos": {
-    "x": 18,
-    "y": 1,
-    "w": 6,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "influxdb",
-      "uid": "agents-influxdb"
-     },
-     "rawQuery": true,
-     "resultFormat": "time_series",
-     "query": "SELECT sum(\"over\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter",
-     "alias": "sesje"
     }
    ],
    "fieldConfig": {
@@ -433,7 +387,42 @@
      },
      "rawQuery": true,
      "resultFormat": "table",
-     "query": "SELECT \"project\", \"cli\", \"host\", \"kind\", \"task\", \"turns\", \"input\", \"write\", \"read\", \"output\", \"peak\", \"usd\", \"complete\", \"over\", \"session\" FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter ORDER BY time DESC LIMIT 500"
+     "query": "SELECT \"project\", \"cli\", \"host\", \"kind\", \"task\", \"turns\", \"input\", \"write\", \"read\", \"output\", \"peak\", \"usd\", \"complete\", \"session\" FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter ORDER BY time DESC LIMIT 500"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 16,
+   "type": "table",
+   "title": "Przebiegi managed",
+   "description": "Trzy role w jednym przebiegu. Nie są wliczone w koszt sesji powyżej. alert=1 oznacza odchylenie liczby uwag lub dowodów od mediany ostatnich 10 przebiegów, changed to rozmiar diffu w liniach.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 31,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT \"project\", \"cli\", \"kind\", \"model\", \"task\", \"turns\", \"input\", \"write\", \"read\", \"output\", \"usd\", \"alert\", \"changed\" FROM \"agent_run\" WHERE \"project\" =~ /^$project$/ AND $timeFilter ORDER BY time DESC LIMIT 200"
     }
    ],
    "fieldConfig": {
@@ -451,7 +440,7 @@
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 31,
+    "y": 39,
     "w": 24,
     "h": 1
    },
@@ -468,7 +457,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 32,
+    "y": 40,
     "w": 12,
     "h": 8
    },
@@ -508,7 +497,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 32,
+    "y": 40,
     "w": 12,
     "h": 8
    },
@@ -564,13 +553,160 @@
    "options": {}
   },
   {
+   "id": 17,
+   "type": "timeseries",
+   "title": "Powtórki uwag (30 dni)",
+   "description": "Odsetek uwag recenzentów powiązanych z lekcją, która wynikła już z wcześniejszego PR. Liczone tylko dla potwierdzonych powiązań. Ma spadać.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 48,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT 100 * sum(\"repeats\") / sum(\"linked\") FROM \"agent_repeats\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)",
+     "alias": "$tag_project"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 18,
+   "type": "table",
+   "title": "Powtórki, liczba przypadków",
+   "description": "Mniej niż 5 powiązanych uwag to wynik niepewny.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 48,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT sum(\"linked\") AS \"powiązane uwagi\", sum(\"repeats\") AS \"powtórki\" FROM \"agent_repeats\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(30d), \"project\" fill(none)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "powiązane uwagi"
+      },
+      "properties": [
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "orange",
+           "value": null
+          },
+          {
+           "color": "green",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "Stan lekcji",
+   "description": "Wygaszone obejmują też lekcje scalone. Różnica trafień pokazuje zaostrzenia i nowe uwagi.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 48,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT last(\"active\") AS \"aktywne\", last(\"added\") - last(\"active\") AS \"wygaszone\", last(\"seen\") AS \"trafienia\" FROM \"agent_lessons\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d), \"project\" fill(none)",
+     "alias": "$tag_project $col"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
    "id": 14,
    "type": "row",
    "title": "Eksport",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 40,
+    "y": 56,
     "w": 24,
     "h": 1
    },
@@ -587,7 +723,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 41,
+    "y": 57,
     "w": 24,
     "h": 6
    },
