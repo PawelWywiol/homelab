@@ -402,7 +402,7 @@
    "id": 16,
    "type": "table",
    "title": "Przebiegi managed",
-   "description": "Trzy role w jednym przebiegu. Nie są wliczone w koszt sesji powyżej. alert=1 oznacza odchylenie liczby uwag lub dowodów od mediany ostatnich 10 przebiegów, changed to rozmiar diffu w liniach.",
+   "description": "Trzy role w jednym przebiegu. Nie są wliczone w koszt sesji powyżej. alert=1 oznacza odchylenie liczby uwag lub dowodów od mediany ostatnich 10 przebiegów, changed to rozmiar diffu w liniach, rejected=1 to przebieg bez przyjętego raportu.",
    "datasource": {
     "type": "influxdb",
     "uid": "agents-influxdb"
@@ -422,7 +422,7 @@
      },
      "rawQuery": true,
      "resultFormat": "table",
-     "query": "SELECT \"project\", \"cli\", \"kind\", \"model\", \"task\", \"turns\", \"input\", \"write\", \"read\", \"output\", \"usd\", \"alert\", \"changed\" FROM \"agent_run\" WHERE \"project\" =~ /^$project$/ AND $timeFilter ORDER BY time DESC LIMIT 200"
+     "query": "SELECT \"project\", \"cli\", \"kind\", \"model\", \"task\", \"turns\", \"input\", \"write\", \"read\", \"output\", \"usd\", \"alert\", \"changed\", \"rejected\" FROM \"agent_run\" WHERE \"project\" =~ /^$project$/ AND $timeFilter ORDER BY time DESC LIMIT 200"
     }
    ],
    "fieldConfig": {
