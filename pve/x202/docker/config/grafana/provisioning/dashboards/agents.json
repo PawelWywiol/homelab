@@ -740,13 +740,119 @@
    "options": {}
   },
   {
+   "id": 27,
+   "type": "timeseries",
+   "title": "Trafność na starych PR (replay)",
+   "description": "Mediana odsetka wątków recenzenta, w których CR wskazał to samo miejsce. Tylko narzędzia z main, zestaw regresji. Ma rosnąć.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 56,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "query": "SELECT \"loc\" FROM \"agent_replay\" WHERE \"project\" =~ /^$project$/ AND $timeFilter AND \"set\" = 'regression' AND \"merged\" = 1 GROUP BY \"project\", \"variant\", \"model\"",
+     "alias": "$tag_project $tag_variant $tag_model"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 28,
+   "type": "table",
+   "title": "Pomiary replay",
+   "description": "Mediany z powtórzeń. holdout to nowe PR, na których nie powstały reguły. merged=0 oznacza wersję spoza main. Pomarańczowe wątki: mniej niż 5, wynik niepewny.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "agents-influxdb"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 56,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "agents-influxdb"
+     },
+     "rawQuery": true,
+     "resultFormat": "table",
+     "query": "SELECT \"project\", \"set\", \"variant\", \"model\", \"threads\" AS \"wątki\", \"loc\" AS \"miejsce %\", \"rule\" AS \"reguła %\", \"both\" AS \"oba %\", \"extra\" AS \"nadmiar\", \"usd\", \"prs\", \"runs\", \"tools\", \"merged\" FROM \"agent_replay\" WHERE \"project\" =~ /^$project$/ AND $timeFilter ORDER BY time DESC LIMIT 100"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "wątki"
+      },
+      "properties": [
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "orange",
+           "value": null
+          },
+          {
+           "color": "green",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
    "id": 21,
    "type": "row",
    "title": "Czy projekt się uczy, bez recenzentów",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 56,
+    "y": 64,
     "w": 24,
     "h": 1
    },
@@ -763,7 +869,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 57,
+    "y": 65,
     "w": 8,
     "h": 8
    },
@@ -804,7 +910,7 @@
    },
    "gridPos": {
     "x": 8,
-    "y": 57,
+    "y": 65,
     "w": 8,
     "h": 8
    },
@@ -845,7 +951,7 @@
    },
    "gridPos": {
     "x": 16,
-    "y": 57,
+    "y": 65,
     "w": 8,
     "h": 8
    },
@@ -886,7 +992,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 65,
+    "y": 73,
     "w": 12,
     "h": 8
    },
@@ -982,7 +1088,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 65,
+    "y": 73,
     "w": 12,
     "h": 8
    },
@@ -1044,7 +1150,7 @@
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 73,
+    "y": 81,
     "w": 24,
     "h": 1
    },
@@ -1061,7 +1167,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 74,
+    "y": 82,
     "w": 24,
     "h": 6
    },
