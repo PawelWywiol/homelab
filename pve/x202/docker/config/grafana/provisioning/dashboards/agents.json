@@ -210,7 +210,7 @@
      },
      "rawQuery": true,
      "resultFormat": "time_series",
-     "query": "SELECT sum(\"usd\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d), \"project\" fill(none)",
+     "query": "SELECT sum(\"usd\") FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d), \"project\" fill(none) tz('Europe/Warsaw')",
      "alias": "$tag_project"
     }
    ],
@@ -228,7 +228,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "30d"
   },
   {
    "id": 7,
@@ -254,7 +255,7 @@
      },
      "rawQuery": true,
      "resultFormat": "time_series",
-     "query": "SELECT sum(\"read\") AS \"odczyt cache\", sum(\"write\") AS \"zapis cache\", sum(\"input\") AS \"wejście\", sum(\"output\") AS \"wyjście\" FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d) fill(none)",
+     "query": "SELECT sum(\"read\") AS \"odczyt cache\", sum(\"write\") AS \"zapis cache\", sum(\"input\") AS \"wejście\", sum(\"output\") AS \"wyjście\" FROM \"agent_session\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d) fill(none) tz('Europe/Warsaw')",
      "alias": "$col"
     }
    ],
@@ -272,7 +273,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "30d"
   },
   {
    "id": 8,
@@ -313,7 +315,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "90d"
   },
   {
    "id": 9,
@@ -484,7 +487,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 20,
@@ -524,7 +528,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 13,
@@ -590,7 +595,8 @@
      }
     ]
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 17,
@@ -631,7 +637,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 18,
@@ -697,7 +704,8 @@
      }
     ]
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 19,
@@ -723,7 +731,7 @@
      },
      "rawQuery": true,
      "resultFormat": "time_series",
-     "query": "SELECT last(\"active\") AS \"aktywne\", last(\"added\") - last(\"active\") AS \"wygaszone\", last(\"seen\") AS \"trafienia\" FROM \"agent_lessons\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d), \"project\" fill(none)",
+     "query": "SELECT last(\"active\") AS \"aktywne\", last(\"added\") - last(\"active\") AS \"wygaszone\", last(\"seen\") AS \"trafienia\" FROM \"agent_lessons\" WHERE \"project\" =~ /^$project$/ AND $timeFilter GROUP BY time(1d), \"project\" fill(none) tz('Europe/Warsaw')",
      "alias": "$tag_project $col"
     }
    ],
@@ -737,7 +745,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "30d"
   },
   {
    "id": 27,
@@ -897,7 +906,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 23,
@@ -938,7 +948,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 24,
@@ -979,7 +990,8 @@
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 25,
@@ -1075,7 +1087,8 @@
      }
     ]
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 26,
@@ -1141,7 +1154,8 @@
      }
     ]
    },
-   "options": {}
+   "options": {},
+   "timeFrom": "180d"
   },
   {
    "id": 14,
